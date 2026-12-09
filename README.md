@@ -1,79 +1,79 @@
-# Редактор систем частиц
+# Particle System Editor
 
-![SPH-взрыв, корона всплеска, свеча, дождь над водой](docs/images/hero.jpg)
+![SPH explosion, splash crown, candle, rain on water](docs/images/hero.jpg)
 
-Браузерный редактор VFX. Поведение каждого эмиттера задаётся **графом [blueprintsjs](https://www.npmjs.com/package/blueprintsjs)**,
-который компилируется в обычный JavaScript и выполняется для каждой частицы. Есть модули в духе Unity Shuriken, **SPH**
-для жидкости и горячего газа (огонь, взрывы — SPH, «тянущийся вверх»), экранный рендер жидкости, вода с тысячами кругов,
-гладкие поверхности из частиц, точечный свет и звук ударов.
+A browser VFX editor. The behaviour of every emitter is a **[blueprintsjs](https://www.npmjs.com/package/blueprintsjs)
+graph** compiled to plain JavaScript and run for every particle. It has Unity Shuriken-style modules, **SPH** for fluids
+and hot gas (fire and explosions — SPH that "rises"), screen-space fluid rendering, water with thousands of ripples,
+smooth surfaces made of particles, a point light and impact sound. The editor UI is in Russian.
 
-![Редактор](docs/images/ui-editor.jpg)
+![Editor](docs/images/ui-editor.jpg)
 
-## Возможности
+## Features
 
-- **Граф вместо инспектора.** События «Старт эмиттера», «Каждый кадр», «При рождении», «Обновление», «При смерти»,
-  «При столкновении» и 72 блока: формы, эмиссия, залпы, силы, curl-шум, вихри, аттракторы, цвет и размер по времени
-  жизни, градиенты, кривые, условия, суб-эмиттеры. Плюс встроенные блоки blueprintsjs: ветвления, переменные,
-  математика, JS-выражения. Граф виден как код во вкладке **JavaScript**.
-- **SPH-жидкость**: давление по Тейту (γ = 1), вязкость, когезия, XSPH, сосуды и коллайдеры.
-- **SPH-огонь и взрывы**: температура и топливо у каждой частицы, тепловое расширение, плавучесть, горение,
-  остывание в дым, подмес воздуха на краях, vorticity confinement.
-- **Рендер WebGL2**: HDR + bloom, billboard / stretched / horizontal / vertical, спрайт-листы, шлейфы, сферы,
-  экранная поверхность жидкости, гладкие непрозрачные поверхности из частиц, водная гладь с кругами, мерцающий
-  точечный свет.
-- **Звук**: удары частиц уходят в звуковой модуль из редактора звука.
-- **15 пресетов**, сохранение проекта в JSON и в браузере.
+- **A graph instead of an inspector.** Events "On emitter start", "Every frame", "On spawn", "Update", "On death",
+  "On collision" and 72 blocks: shapes, emission, bursts, forces, curl noise, vortices, attractors, colour and size over
+  lifetime, gradients, curves, conditions, sub-emitters. Plus the built-in blueprintsjs blocks: branches, variables,
+  math, JS expressions. The graph can be read as code in the **JavaScript** tab.
+- **SPH fluid**: Tait pressure (γ = 1), viscosity, cohesion, XSPH, containers and colliders.
+- **SPH fire and explosions**: temperature and fuel per particle, thermal expansion, buoyancy, combustion, cooling into
+  smoke, air entrainment at the edges, vorticity confinement.
+- **WebGL2 rendering**: HDR + bloom, billboard / stretched / horizontal / vertical, sprite sheets, trails, spheres,
+  screen-space fluid surface, smooth opaque surfaces from particles, a water surface with ripples, a flickering point
+  light.
+- **Sound**: particle impacts go to a sound module from the sound editor.
+- **15 presets**, projects saved as JSON and in the browser.
 
-## Галерея
+## Gallery
 
 | | | |
 |---|---|---|
-| ![](docs/images/preset-sph-explosion.jpg)<br>**SPH: взрыв** — огненный шар, гриб, обломки, ударная волна | ![](docs/images/preset-drop-splash.jpg)<br>**Капля** — корона всплеска, отрыв капель, круги | ![](docs/images/preset-candle.jpg)<br>**Свеча** — пламя-капля, ореол, стекающий воск |
-| ![](docs/images/preset-sph-dam.jpg)<br>**SPH: плотина** — жидкость в сосуде, коллайдер | ![](docs/images/preset-rain-water.jpg)<br>**Дождь над водой** — сотни капель, тысячи кругов | ![](docs/images/preset-torch.jpg)<br>**Факел** — пламя, искры, дым, свет |
-| ![](docs/images/preset-sph-fire.jpg)<br>**SPH: огонь** — горение и остывание в дым | ![](docs/images/preset-sparks.jpg)<br>**Искры** — шлейфы и отскоки | ![](docs/images/preset-flamethrower.jpg)<br>**Огнемёт** — суб-эмиттер дыма |
-| ![](docs/images/preset-campfire.jpg)<br>**Костёр** — спрайт-лист, угли, дым | ![](docs/images/preset-waterfall.jpg)<br>**Водопад** — ленты-шлейфы, брызги | ![](docs/images/preset-rain.jpg)<br>**Дождь** — столкновения → круги |
-| ![](docs/images/preset-rocket.jpg)<br>**Ракета** — эмиссия по расстоянию | ![](docs/images/preset-sph-fountain.jpg)<br>**SPH: фонтан** — струя в бассейн | ![](docs/images/preset-galaxy.jpg)<br>**Галактика** — кеплеровские орбиты |
+| ![](docs/images/preset-sph-explosion.jpg)<br>**SPH: explosion** — fireball, mushroom, debris, shock wave | ![](docs/images/preset-drop-splash.jpg)<br>**Drop** — splash crown, droplets breaking off, ripples | ![](docs/images/preset-candle.jpg)<br>**Candle** — drop-shaped flame, glow, dripping wax |
+| ![](docs/images/preset-sph-dam.jpg)<br>**SPH: dam break** — fluid in a container, collider | ![](docs/images/preset-rain-water.jpg)<br>**Rain on water** — hundreds of drops, thousands of rings | ![](docs/images/preset-torch.jpg)<br>**Torch** — flame, sparks, smoke, light |
+| ![](docs/images/preset-sph-fire.jpg)<br>**SPH: fire** — burning and cooling into smoke | ![](docs/images/preset-sparks.jpg)<br>**Sparks** — trails and bounces | ![](docs/images/preset-flamethrower.jpg)<br>**Flamethrower** — smoke sub-emitter |
+| ![](docs/images/preset-campfire.jpg)<br>**Campfire** — sprite sheet, embers, smoke | ![](docs/images/preset-waterfall.jpg)<br>**Waterfall** — trail ribbons, splashes | ![](docs/images/preset-rain.jpg)<br>**Rain** — collisions → rings |
+| ![](docs/images/preset-rocket.jpg)<br>**Rocket** — rate over distance | ![](docs/images/preset-sph-fountain.jpg)<br>**SPH: fountain** — a jet into a pool | ![](docs/images/preset-galaxy.jpg)<br>**Galaxy** — Keplerian orbits |
 
 <table><tr>
-<td width="50%"><img src="docs/images/ui-graph.jpg" alt="Граф"><br>Граф короны: частица у вершины зубца с вероятностью 4 % отрывается в каплю.</td>
-<td width="50%"><img src="docs/images/ui-code.jpg" alt="Код"><br>Тот же граф, скомпилированный в JavaScript.</td>
+<td width="50%"><img src="docs/images/ui-graph.jpg" alt="Graph"><br>The crown graph: a particle near the top of a lobe breaks off into a droplet with 4 % chance.</td>
+<td width="50%"><img src="docs/images/ui-code.jpg" alt="Code"><br>The same graph compiled to JavaScript.</td>
 </tr></table>
 
-## Быстрый старт
+## Quick start
 
 ```sh
-npm install      # blueprintsjs подключается из папки (file:, путь — в package.json)
+npm install      # blueprintsjs is installed from a local folder (file: path in package.json)
 npm run dev      # http://localhost:5180
-npm run build    # статическая сборка в dist/
+npm run build    # static build in dist/
 ```
 
-Нужен браузер с WebGL2. Пресет можно открыть по ссылке: `http://localhost:5180/#preset=sph-explosion`.
+Needs a browser with WebGL2. Open a preset by link: `http://localhost:5180/#preset=sph-explosion`.
 
-> `blueprintsjs` подключён по относительному пути (`file:../../../npm/blueprintsjs`). Если перенести папку проекта или
-> библиотеки, поправьте путь в `package.json` и снова выполните `npm install`.
+> `blueprintsjs` is linked by a relative path (`file:../../../npm/blueprintsjs`). If you move the project or the
+> library, fix the path in `package.json` and run `npm install` again.
 
-## Документация
+## Documentation
 
 | | |
 |---|---|
-| [Быстрый старт](docs/getting-started.md) | Установка, первый эмиттер за пять минут. |
-| [Интерфейс](docs/interface.md) | Панели, камера, граф, палитра, код, сохранение. |
-| [Как это устроено](docs/concepts.md) | События, шаг кадра, атрибуты частиц, во что компилируется граф. |
-| [Справочник блоков](docs/nodes.md) | Все 72 блока (генерируется: `npm run docs:nodes`). |
-| [Рендер](docs/rendering.md) | Режимы, смешивание, спрайт-листы, шлейфы, bloom, жидкость, поверхности, вода, свет. |
-| [SPH](docs/sph.md) | Уравнения, параметры, подбор, производительность. |
-| [Пресеты](docs/presets.md) | Что показывает каждая сцена и из чего собрана. |
-| [Рецепты](docs/recipes.md) | Суб-эмиттеры, брызги, круги, траектории, мерцание, натёки, горячий газ. |
-| [Звук](docs/sound.md) | Подключение звукового модуля, блок «Звук удара». |
-| [Формат проекта](docs/project-format.md) | JSON сцены и эмиттеров. |
-| [Расширение](docs/extending.md) | Свои блоки, текстуры, пресеты. |
+| [Getting started](docs/getting-started.md) | Install, your first emitter in five minutes, Russian UI labels. |
+| [Interface](docs/interface.md) | Panels, camera, graph, palette, code, saving. |
+| [How it works](docs/concepts.md) | Events, the frame step, particle attributes, what a graph compiles to. |
+| [Block reference](docs/nodes.md) | All 72 blocks (generated: `npm run docs:nodes`). |
+| [Rendering](docs/rendering.md) | Modes, blending, sprite sheets, trails, bloom, fluid, surfaces, water, light. |
+| [SPH](docs/sph.md) | Equations, parameters, tuning, performance. |
+| [Presets](docs/presets.md) | What each scene shows and how it is built. |
+| [Recipes](docs/recipes.md) | Sub-emitters, splashes, ripples, paths, flicker, dripping, hot gas. |
+| [Sound](docs/sound.md) | Connecting a sound module, the "Impact sound" block. |
+| [Project format](docs/project-format.md) | Scene and emitter JSON. |
+| [Extending](docs/extending.md) | Your own blocks, textures, presets. |
 
-## Источники
+## Credits
 
-- **blueprintsjs** — граф, редактор и компилятор.
-- **particles-training** (курс Unity «Visual Effects with Particles») — модули и разборы эффектов; текстуры в
-  `public/textures` сконвертированы из его Unity Particle Pack (у RGB-листов альфа взята по яркости).
-- **Galaxy Engine** — PCISPH, материалы с температурой, хэш-сетка соседей, граничные условия, когезия.
-- **Splash** — уравнение Тейта с γ = 1, экранный рендер жидкости.
-- [CS184 Fire Simulation](https://cs184-firesim.github.io/final-report/) — плавучесть по температуре, vorticity confinement.
-- [SPH-модель взрыва (MIT 864.14)](https://fab.cba.mit.edu/classes/864.14/students/Skuhersky_Michael/explosion/index.html).
+- **blueprintsjs** — the graph, the editor and the compiler.
+- **particles-training** (the Unity course "Visual Effects with Particles") — modules and effect breakdowns; the
+  textures in `public/textures` are converted from its Unity Particle Pack (RGB sheets got alpha from brightness).
+- **Galaxy Engine** — PCISPH, materials with temperature, the neighbour hash grid, boundary conditions, cohesion.
+- **Splash** — the Tait equation with γ = 1, screen-space fluid rendering.
+- [CS184 Fire Simulation](https://cs184-firesim.github.io/final-report/) — temperature buoyancy, vorticity confinement.
+- [SPH explosion model (MIT 864.14)](https://fab.cba.mit.edu/classes/864.14/students/Skuhersky_Michael/explosion/index.html).

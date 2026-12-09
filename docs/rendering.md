@@ -1,110 +1,111 @@
-# Рендер
+# Rendering
 
-Рендер — WebGL2. Сцена рисуется в HDR-буфер (`RGBA16F`), затем bloom (выделение ярких мест > 1.0, цепочка
-уменьшения и увеличения) и тонмаппинг ACES с экспозицией. Поэтому яркость частиц больше 1 — нормальна: такие места
-светятся. Bloom и экспозиция настраиваются в панели «Сцена».
+Rendering is WebGL2. The scene is drawn into an HDR buffer (`RGBA16F`), then bloom (bright parts above 1.0, a
+down/up-sampling chain) and ACES tone mapping with exposure. So particle brightness above 1 is normal: such places
+glow. Bloom and exposure are in the Scene panel.
 
-Всё про внешний вид эмиттера задаёт блок **Рендер** (ставится в «Старт эмиттера»).
+Everything about how an emitter looks is set by the **Renderer** block (put it in "On emitter start").
 
-## Режимы
+## Modes
 
-| Режим | Как выглядит | Пример |
+| Mode | Looks like | Example |
 |---|---|---|
-| `billboard` | Квадрат, всегда повёрнутый к камере; учитывает поворот частицы. | Огонь, дым, искры |
-| `stretched` | Вытянут вдоль скорости: длина = размер × (`Растяжение` + `Растяжение от скорости` × скорость), «голова» — в позиции частицы. | Дождь, искры, угли |
-| `horizontal` | Лежит в плоскости XZ. | Круги на воде, ударная волна |
-| `vertical` | Стоит вертикально, повёрнут к камере только по горизонтали. | Языки пламени, трава |
-| `sphere` | Освещённые шарики (импостеры с настоящей глубиной). | Фонтан SPH |
-| `fluid` | Поверхность жидкости, собранная из частиц на экране. | Плотина, капля |
-| `surface` | Гладкая непрозрачная поверхность из частиц. | Воск свечи, древко факела |
-| `none` | Частицы не рисуются (только шлейфы или служебные частицы). | Головки натёков воска |
+| `billboard` | A square always facing the camera; respects particle rotation. | Fire, smoke, sparks |
+| `stretched` | Stretched along the velocity: length = size × (`Length scale` + `Speed scale` × speed), the head is at the particle position. | Rain, sparks, embers |
+| `horizontal` | Lies in the XZ plane. | Water rings, shock wave |
+| `vertical` | Stands upright, turned to the camera around the vertical axis only. | Flame tongues, grass |
+| `sphere` | Lit balls (impostors with real depth). | SPH fountain |
+| `fluid` | A fluid surface built from the particles in screen space. | Dam break, drop |
+| `surface` | A smooth opaque surface built from the particles. | Candle wax, torch handle |
+| `none` | Particles are not drawn (only trails, or helper particles). | Heads of wax runs |
 
-## Смешивание и сортировка
+## Blending and sorting
 
-- `additive` — свет складывается (огонь, искры, свечение); порядок неважен.
-- `alpha` / `premultiplied` — обычная прозрачность (дым, пыль, вода). Включите **Сортировка по глубине**, если частицы
-  перекрывают друг друга, — тогда они рисуются от дальних к ближним.
-- **Порядок отрисовки** задаёт очередь эмиттеров: например, дым (−1 или 0) рисуется раньше пламени (1–2), иначе
-  тёмный дым «затянет» огонь.
+- `additive` — light adds up (fire, sparks, glow); order does not matter.
+- `alpha` / `premultiplied` — ordinary transparency (smoke, dust, water). Turn on **Sort by depth** if particles overlap
+  — they are drawn back to front.
+- **Draw order** sets the order of emitters: e.g. smoke (−1 or 0) is drawn before the flame (1–2), otherwise dark smoke
+  "covers" the fire.
 
-## Текстуры и спрайт-листы
+## Textures and sprite sheets
 
-| Текстура | Тайлы | |
+| Texture | Tiles | |
 |---|---|---|
-| Мягкая точка, Свечение, Круг, Кольцо, Звезда, Дым (процедурный), Квадрат | 1×1 | Рисуются кодом при запуске. |
-| Пламя, круглое | 10×5 | Из Unity Particle Pack (particles-training). |
-| Пламя | 6×6 | 〃 |
-| Клубы дыма | 5×5 | 〃 |
-| Пыль, Обломки, Камешки | 2×2 | 〃 |
-| Мягкий круг, Искра, Пылинка, Вспышка, Молния | 1×1 | 〃 |
+| Soft dot, Glow, Circle, Ring, Star, Smoke (procedural), Square | 1×1 | Drawn by code at start-up. |
+| Round flame | 10×5 | From the Unity Particle Pack (particles-training). |
+| Flame | 6×6 | 〃 |
+| Smoke puffs | 5×5 | 〃 |
+| Dust, Debris, Tiny stones | 2×2 | 〃 |
+| Round soft, Spark, Dust mote, Flash, Lightning | 1×1 | 〃 |
 
-**Анимация листа**: `life` — кадр по нормированному возрасту (× «Циклы»), `random` — случайный кадр на частицу,
-`fixed` — кадр «Кадр», `attr` — кадр из атрибута `frame` (блок «Кадр спрайта»). «Тайлов X / Y» = 0 — взять из текстуры.
-Добавить свою текстуру — см. [Расширение](extending.md#своя-текстура).
+**Sheet animation**: `life` — frame by normalised age (× "Cycles"), `random` — a random frame per particle, `fixed` —
+the "Frame" value, `attr` — the frame from the `frame` attribute (the "Sprite frame" block). "Tiles X / Y" = 0 — take
+them from the texture. To add a texture see [Extending](extending.md#your-own-texture).
 
-## Цвет
+## Colour
 
-- **Цвет** (при рождении): `#rrggbb` или `#rrggbbaa`, второй цвет — случайный между ними, «Яркость» > 1 — HDR.
-- **Цвет по времени жизни**: градиент `позиция:цвет` через запятую. Альфа — в `#rrggbbaa`, множитель яркости — `*k`:
+- **Set colour** (at spawn): `#rrggbb` or `#rrggbbaa`, a second colour gives a random mix, "Intensity" > 1 is HDR.
+- **Colour over lifetime**: a gradient of `position:colour` pairs separated by commas. Alpha via `#rrggbbaa`,
+  brightness multiplier via `*k`:
 
   ```
   0:#ffffff00, 0.1:#ffffff, 0.6:#ffd080*3, 1:#ff200000
   ```
 
-  По умолчанию градиент умножается на начальный цвет частицы («Умножать на нач. цвет»).
-- **Цвет по скорости**, **Цвет по температуре** (`blackbody` — цвет чёрного тела в кельвинах × яркость, смешанный с
-  цветом дыма по нагреву; `gradient` — свой градиент по нормированной температуре).
-- **Появление / угасание** — прозрачность по доле жизни; **Мерцание** — живое колебание прозрачности и размера по шуму.
+  By default the gradient is multiplied by the particle's start colour ("Multiply by start colour").
+- **Colour by speed**, **Colour by temperature** (`blackbody` — black-body colour in kelvins × intensity, mixed with the
+  smoke colour by heat; `gradient` — your gradient over the normalised temperature).
+- **Fade in / out** — alpha by share of life; **Flicker** — a living oscillation of alpha and size driven by noise.
 
-### Кривые
+### Curves
 
-«Размер по времени жизни» и «Кривая» принимают кривую: `linear`, `inverse`, `easeIn`, `easeOut`, `easeInOut`,
-`smoothstep`, `bell`, `fadeInOut`, `sqrt`, `grow`, `shrink` или `custom` — точки `t:значение` через запятую со
-сглаживанием, например `0:0.4, 0.25:1, 1:0.3`.
+"Size over lifetime" and "Curve" take a curve: `linear`, `inverse`, `easeIn`, `easeOut`, `easeInOut`, `smoothstep`,
+`bell`, `fadeInOut`, `sqrt`, `grow`, `shrink`, or `custom` — `t:value` points separated by commas, smoothed, e.g.
+`0:0.4, 0.25:1, 1:0.3`.
 
-## Шлейфы
+## Trails
 
-Блок **Шлейфы**: лента за каждой частицей, повёрнутая к камере. Число точек (до 64), минимальный шаг между ними, ширина
-у головы и доля ширины у хвоста, прозрачность хвоста, яркость. Цвет — текущий цвет частицы, смешивание — как у
-эмиттера. «Скрыть частицы» оставляет только ленты (водопад). Шлейфы гнутся по траектории — поэтому отскочившая искра
-рисует букву V.
+The **Trails** block: a camera-facing ribbon behind every particle. Number of points (up to 64), minimum step between
+them, width at the head and the share of width at the tail, tail alpha, intensity. The colour is the particle's current
+colour, blending is the emitter's. "Hide particles" leaves only the ribbons (waterfall). Trails bend along the path —
+that is why a bounced spark draws a V.
 
-## Жидкость (`fluid`)
+## Fluid (`fluid`)
 
-Экранный рендер жидкости (как в Splash):
+Screen-space fluid rendering (as in Splash):
 
-1. частицы рисуются шарами в текстуру линейной глубины;
-2. отдельно накапливается толщина;
-3. глубина сглаживается двусторонним фильтром — шаг фильтра растёт для близких частиц, чтобы поверхность была гладкой
-   на любом расстоянии;
-4. по глубине восстанавливаются нормали; цвет = преломлённая сцена × поглощение по толщине (закон Бера) + рассеяние +
-   отражение фона по Френелю + блик.
+1. particles are drawn as spheres into a linear depth texture;
+2. thickness is accumulated separately;
+3. depth is smoothed with a bilateral filter — the filter step grows for near particles so the surface stays smooth at
+   any distance;
+4. normals are rebuilt from depth; colour = refracted scene × absorption by thickness (Beer's law) + scattering +
+   Fresnel reflection of the background + highlight.
 
-**Цвет жидкости** задаёт поглощение: светлый (`#c4dcec`) — прозрачная вода, насыщенный (`#2f8de0`) — глубокая синяя.
-Размер частиц стоит делать в 1.5–2 раза больше их шага, чтобы шары перекрывались. Нужно расширение
-`EXT_color_buffer_float`; без него показываются сферы.
+**Fluid colour** sets absorption: a light one (`#c4dcec`) is clear water, a saturated one (`#2f8de0`) deep blue water.
+Make particles 1.5–2× larger than their spacing so the spheres overlap. Needs `EXT_color_buffer_float`; without it
+spheres are shown.
 
-## Гладкая поверхность (`surface`)
+## Smooth surface (`surface`)
 
-Тот же конвейер, но непрозрачный материал цвета «Цвет жидкости», освещённый точечным светом, с просвечиванием у
-источника (воск у пламени светится изнутри). Так из статичных частиц собираются предметы: «Заполнить цилиндр» с
-«Оболочкой» > 0 создаёт только поверхность — частиц меньше, а результат глаже.
+The same pipeline but an opaque material of the "Fluid colour", lit by the point light, with translucency near the
+light (wax glows from inside next to the flame). This builds props out of static particles: "Fill cylinder" with
+"Shell" > 0 creates only the surface — fewer particles and a smoother result.
 
-## Водная гладь
+## Water surface
 
-Блок **Водная гладь** включает плоскость воды на заданной высоте: отражение фона, Френель, блик в контровом свете,
-лёгкая рябь, туман вдали. Круги по ней пускает блок **Волна на воде** (обычно в «При столкновении»). Каждый круг
-рисуется маленьким квадратом в карту высот 1024² в квадрате «Область волн» вокруг начала координат, поэтому
-одновременно могут жить тысячи кругов (дождь). Параметры кругов — скорость, длина волны, затухание — общие для всей
-воды. Без `EXT_color_buffer_float` видны только последние 24 круга.
+The **Water surface** block turns on a water plane at the given height: background reflection, Fresnel, back-lit
+highlight, light chop, distance fog. Rings on it come from the **Ripple on water** block (usually in "On particle
+collision"). Each ring is a small quad drawn into a 1024² height map inside the "Ripple area" square around the origin,
+so thousands of rings can live at once (rain). Ring speed, wavelength and decay are shared by the whole water. Without
+`EXT_color_buffer_float` only the last 24 rings are visible.
 
-## Точечный свет
+## Point light
 
-Блок **Точечный свет** — один на сцену тёплый свет с мерцанием: позиция, цвет, яркость, радиус, сила мерцания. Он
-освещает только режимы `sphere` и `surface`. Ощущение «свет падает вокруг» дают полупрозрачный ореол
-(billboard + «Свечение» + «Мерцание») и bloom — см. пресеты «Факел» и «Свеча».
+The **Point light** block is one warm flickering light per scene: position, colour, intensity, range, flicker amount.
+It lights only the `sphere` and `surface` modes. The feeling of "light around" comes from a translucent glow
+(billboard + "Glow" + "Flicker") and bloom — see the "Torch" and "Candle" presets.
 
-## Гизмо
+## Gizmos
 
-Оси эмиттеров, рамки «Границ» и окружности сфер-коллайдеров рисуются, пока включено «Гизмо» в панели «Сцена».
-Пресет может выключить их (капля, свеча).
+Emitter axes, "Bounds" boxes and sphere-collider circles are drawn while "Gizmo" is on in the Scene panel. A preset can
+turn them off (drop, candle).

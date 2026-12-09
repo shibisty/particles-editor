@@ -1,44 +1,56 @@
-# Быстрый старт
+# Getting started
 
-## Установка
+## Install
 
-Нужны Node.js 18+ и браузер с WebGL2 (любой современный Chrome, Edge, Firefox, Safari).
+You need Node.js 18+ and a browser with WebGL2 (any current Chrome, Edge, Firefox or Safari).
 
 ```sh
-npm install      # blueprintsjs ставится из папки по пути в package.json (file:)
+npm install      # blueprintsjs is installed from a local folder (file: path in package.json)
 npm run dev      # http://localhost:5180
 ```
 
-| Команда | |
+| Command | |
 |---|---|
-| `npm run dev` | Сервер разработки с горячей перезагрузкой. |
-| `npm run build` | Проверка типов и статическая сборка в `dist/` (можно положить на любой веб-сервер). |
-| `npm run preview` | Посмотреть собранный `dist/`. |
-| `npm run typecheck` | Только проверка типов. |
-| `npm run docs:nodes` | Пересобрать [справочник блоков](nodes.md) из кода. |
+| `npm run dev` | Dev server with hot reload. |
+| `npm run build` | Type check and a static build in `dist/` (can be served by any web server). |
+| `npm run preview` | Serve the built `dist/`. |
+| `npm run typecheck` | Type check only. |
+| `npm run docs:nodes` | Regenerate the [block reference](nodes.md) from the code. |
 
-> **blueprintsjs** подключается как `"blueprintsjs": "file:…"` в `package.json`. Путь относительный: если папку проекта
-> перенести, его нужно поправить и снова выполнить `npm install`, иначе сборка упадёт с
+> **blueprintsjs** is linked as `"blueprintsjs": "file:…"` in `package.json`. The path is relative: if you move the
+> project folder or the library, fix the path and run `npm install` again, otherwise the build fails with
 > `Cannot find module 'blueprintsjs'`.
 
-## Первый запуск
+## First run
 
-Откроется последний проект (он хранится в браузере), а при первом запуске — пресет «Костёр». Выберите другой пресет в
-списке **Пресет** вверху или откройте его ссылкой, например `http://localhost:5180/#preset=sph-explosion`
-(идентификаторы — в [Пресетах](presets.md)).
+The editor opens the last project (it is kept in the browser); on the very first run it opens the "Campfire" preset.
+Pick another preset in the **Пресет** (Preset) list at the top, or open one by link, e.g.
+`http://localhost:5180/#preset=sph-explosion` (ids are listed in [Presets](presets.md)).
 
-## Свой эмиттер за пять минут
+The UI is in Russian. Labels you will meet most often:
 
-1. Нажмите **Новая** — появится сцена с одним эмиттером, который пускает голубые искры вверх.
-2. Внизу открыт его граф. В нём три цепочки, каждая начинается с красного блока-события:
-   - **Старт эмиттера** → «Основное» → «Форма» → «Эмиссия» → «Рендер» — настройка эмиттера, выполняется один раз;
-   - **При рождении частицы** → «Время жизни» → «Размер» → «Цвет» — начальные значения каждой частицы;
-   - **Обновление частицы** → «Гравитация» → «Размер по времени жизни» → «Появление / угасание» — каждый кадр.
-3. Поменяйте число на блоке «Эмиссия: частиц в секунду» (например, `200`): симуляция перезапустится сама.
-4. Нажмите **Tab** (или дважды кликните по пустому месту графа), наберите «шум», выберите **Шум (curl)** и вставьте его
-   в цепочку «Обновление частицы»: перетащите белый провод с выхода «Гравитации» на вход нового блока, а с его выхода —
-   на следующий блок. Частицы начнут закручиваться.
-5. На блоке **Рендер** в правой панели выберите текстуру «Пламя, круглое (10×5)» — получится огонь из спрайт-листа.
-6. **Сохранить** скачает проект в JSON; **Открыть…** загрузит его обратно.
+| Russian | English |
+|---|---|
+| Пресет · Новая · Открыть… · Сохранить | Preset · New · Open… · Save |
+| Скорость · Звук… | Speed · Sound… |
+| Эмиттеры · + Эмиттер · Копия · Удалить | Emitters · + Emitter · Duplicate · Delete |
+| Сцена: Фон, Земля, Гизмо, Экспозиция, Темп. среды | Scene: background, ground, gizmos, exposure, ambient temperature |
+| Граф · JavaScript · Поиск блоков | Graph · JavaScript · Search blocks |
 
-Дальше: [Интерфейс](interface.md) и [Как это устроено](concepts.md).
+## Your first emitter in five minutes
+
+1. Press **Новая** (New): a scene with one emitter shooting blue sparks upward.
+2. Its graph is open at the bottom. It has three chains, each starting with a red event block:
+   - **On emitter start** («Старт эмиттера») → Main → Shape → Rate over time → Renderer — emitter setup, runs once;
+   - **On particle spawn** («При рождении частицы») → Set lifetime → Set size → Set colour — start values of every particle;
+   - **Particle update** («Обновление частицы») → Gravity → Size over lifetime → Fade in / out — every frame.
+3. Change the number on the «Эмиссия: частиц в секунду» (Rate over time) block, e.g. to `200`: the simulation restarts
+   by itself.
+4. Press **Tab** (or double-click empty space in the graph), type «шум» or "noise", pick **Curl noise**
+   («Шум (curl)») and put it into the update chain: drag the white wire from the output of Gravity to the input of the
+   new block, and from its output to the next block. The particles start to swirl.
+5. On the **Renderer** («Рендер») block, pick the texture «Пламя, круглое (10×5)» (round flame sheet) in the right panel —
+   you get fire from a sprite sheet.
+6. **Сохранить** (Save) downloads the project as JSON; **Открыть…** (Open) loads it back.
+
+Next: [Interface](interface.md) and [How it works](concepts.md).

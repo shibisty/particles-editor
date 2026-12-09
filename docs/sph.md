@@ -1,82 +1,83 @@
 # SPH
 
-Smoothed Particle Hydrodynamics — частицы, которые «чувствуют» соседей в радиусе сглаживания **h**: из суммы по соседям
-считаются плотность, давление и силы. Решатель включается блоком в «Старт эмиттера» и действует на все частицы этого
-эмиттера (эмиттеры между собой по SPH не взаимодействуют).
+Smoothed Particle Hydrodynamics: particles "feel" their neighbours within the smoothing radius **h**; density, pressure
+and forces are sums over the neighbours. A solver is switched on by a block in "On emitter start" and acts on all
+particles of that emitter (emitters do not interact with each other through SPH).
 
-| Блок | Для чего |
+| Block | For |
 |---|---|
-| **SPH: жидкость** | Вода, жидкость в сосуде, фонтан. |
-| **SPH: огонь / взрыв** | Горячий газ: пламя, дым, огненный шар. |
+| **SPH fluid** | Water, liquid in a container, fountain. |
+| **SPH fire / explosion** | Hot gas: flame, smoke, fireball. |
 
 <table><tr>
-<td><img src="images/preset-sph-dam.jpg" alt="Обрушение плотины"></td>
-<td><img src="images/preset-sph-explosion.jpg" alt="Взрыв"></td>
+<td><img src="images/preset-sph-dam.jpg" alt="Dam break"></td>
+<td><img src="images/preset-sph-explosion.jpg" alt="Explosion"></td>
 </tr></table>
 
-## Общее ядро
+## Common core
 
-- **Соседи**: равномерная хэш-сетка с ячейкой h и сортировкой подсчётом, перестраивается каждый подшаг (так же
-  устроен поиск соседей в Galaxy Engine). Список соседей ограничен 48 на частицу.
-- **Ядра** Мюллера (2003): poly6 — плотность, градиент spiky — давление, лапласиан вязкости — вязкость и
-  теплопроводность. Масса частицы = 1.
-- **Плотность покоя ρ0** считается автоматически: плотность частицы внутри кубической решётки с шагом «Шаг»
-  (spacing). Поэтому «Шаг» должен соответствовать тому, как вы создаёте частицы («Заполнить объём» с тем же шагом).
-- **Давление** — уравнение Тейта с γ = 1, как в Splash: `p = k·(ρ − ρ0)`, где `k` — «Жёсткость» (квадрат скорости звука,
-  м²/с²). Отрицательное давление обрезается (иначе частицы слипаются).
-- **Ускорение** `a = −Σ (pᵢ/ρᵢ² + pⱼ/ρⱼ²)∇W + ν Σ (vⱼ − vᵢ)/ρⱼ ∇²W + силы графа`.
-- **Подшаги**: шаг кадра делится на N подшагов; на каждом — соседи, плотность, силы, интегрирование, столкновения.
+- **Neighbours**: a uniform hash grid with cell size h and a counting sort, rebuilt every substep (the same scheme as
+  the neighbour search in Galaxy Engine). The neighbour list is capped at 48 per particle.
+- **Kernels** by Müller (2003): poly6 for density, spiky gradient for pressure, viscosity Laplacian for viscosity and
+  heat conduction. Particle mass = 1.
+- **Rest density ρ0** is computed automatically: the density of a particle inside a cubic lattice with the "Spacing".
+  So "Spacing" must match how you create particles ("Fill box" with the same spacing).
+- **Pressure** — the Tait equation with γ = 1, as in Splash: `p = k·(ρ − ρ0)`, where `k` is "Stiffness" (speed of sound
+  squared, m²/s²). Negative pressure is clamped (otherwise particles clump).
+- **Acceleration** `a = −Σ (pᵢ/ρᵢ² + pⱼ/ρⱼ²)∇W + ν Σ (vⱼ − vᵢ)/ρⱼ ∇²W + graph forces`.
+- **Substeps**: the frame step is split into N substeps; each one does neighbours, density, forces, integration,
+  collisions.
 
-## SPH: жидкость
+## SPH fluid
 
-| Параметр | По умолчанию | |
+| Parameter | Default | |
 |---|---|---|
-| Радиус сглаживания h | 0.12 | Обычно ≈ 2 × шаг. |
-| Шаг | 0.06 | Расстояние между частицами в покое. |
-| Жёсткость k | 60 | Выше — меньше сжимается, но нужны подшаги. |
-| Вязкость | 0.02 | Густота. |
-| Гравитация | 9.81 | |
-| Когезия | 0 | Притяжение соседей (ядро когезии Galaxy Engine) — капли, струи. |
-| XSPH | 0.05 | Сглаживание скоростей по соседям: поток становится связнее. |
-| Подшаги | 3 | 2–3 для воды. |
-| Масштаб плотности покоя | 1 | > 1 — частицы упаковываются плотнее. |
+| Smoothing radius h | 0.12 | Usually ≈ 2 × spacing. |
+| Spacing | 0.06 | Distance between particles at rest. |
+| Stiffness k | 60 | Higher — less compression, but needs substeps. |
+| Viscosity | 0.02 | Thickness. |
+| Gravity | 9.81 | |
+| Cohesion | 0 | Attraction between neighbours (Galaxy Engine's cohesion kernel) — drops, jets. |
+| XSPH | 0.05 | Velocity smoothing over neighbours: the flow becomes more coherent. |
+| Substeps | 3 | 2–3 for water. |
+| Rest density scale | 1 | > 1 packs particles tighter. |
 
-Типовая сборка: **SPH: жидкость** + **Границы** (сосуд) + **Заполнить объём** с тем же шагом, рендер `fluid` или
-`sphere`; можно добавить **Сферу-коллайдер**. Стенки «Границ» отражают частицы с затуханием и трением.
+Typical set-up: **SPH fluid** + **Bounds box** (container) + **Fill box** with the same spacing, render mode `fluid` or
+`sphere`; optionally a **Sphere collider**. The bounds walls reflect particles with damping and friction.
 
-## SPH: огонь / взрыв
+## SPH fire / explosion
 
-То же ядро для горячего газа. У каждой частицы есть температура `temp` (K) и топливо `fuel` — задайте их при рождении
-блоками «Температура» и «Топливо».
+The same core for hot gas. Every particle has a temperature `temp` (K) and `fuel` — set them at spawn with "Set
+temperature" and "Set fuel".
 
-| Явление | Как считается | Параметры |
+| Phenomenon | How it is computed | Parameters |
 |---|---|---|
-| Тепловое расширение | Плотность покоя падает с температурой: `ρ0 · (1 − e + e·T0/T)` — горячий газ распирает облако | Расширение `e` |
-| Плавучесть | Из отчёта CS184 fire: `f = (P·m·g/R)(1/T0 − 1/T)` → `B·(1 − T0/T)` вверх | Плавучесть `B`, Темп. среды `T0` |
-| Теплопроводность | Обмен теплом с соседями через лапласиан (как перенос тепла в Galaxy Engine) | Теплопроводность |
-| Горение | Выше точки воспламенения топливо сгорает со скоростью r и выделяет тепло | Темп. воспламенения, Скорость горения, Теплота сгорания |
-| Остывание | Ньютон `c·(T − T0)` + излучение `∝ ((T − T0)/(Tmax − T0))⁴` + подмес воздуха на краях облака (меньше соседей → быстрее остывает) | Остывание, Излучение (T⁴), Макс. темп., Подмес воздуха |
-| Завихрённость | Vorticity confinement `f = ε(N × ω)`, `N = ∇|ω| / |∇|ω||` — сохраняет вихри, из которых растёт «гриб» | Завихрённость ε |
-| Сопротивление воздуха | `a −= d·v` | Сопротивление воздуха |
+| Thermal expansion | Rest density drops with temperature: `ρ0 · (1 − e + e·T0/T)` — hot gas pushes the cloud apart | Expansion `e` |
+| Buoyancy | From the CS184 fire report: `f = (P·m·g/R)(1/T0 − 1/T)` → `B·(1 − T0/T)` upward | Buoyancy `B`, Ambient temp `T0` |
+| Heat conduction | Heat exchange with neighbours through the Laplacian (like heat transfer in Galaxy Engine) | Heat diffusion |
+| Combustion | Above the ignition point fuel burns at rate r and releases heat | Ignition temp, Burn rate, Heat release |
+| Cooling | Newton `c·(T − T0)` + radiation `∝ ((T − T0)/(Tmax − T0))⁴` + entrainment of air at the cloud edge (fewer neighbours → cools faster) | Cooling, Radiative cooling, Max temp, Entrainment |
+| Vorticity | Vorticity confinement `f = ε(N × ω)`, `N = ∇|ω| / |∇|ω||` — keeps the swirls that grow the mushroom | Vorticity ε |
+| Air drag | `a −= d·v` | Air drag |
 
-Цвет — блоком **Цвет по температуре** (`blackbody`): горячие частицы светятся цветом чёрного тела, остывающие
-переходят в цвет дыма. Взрыв — это залп горячих частиц с топливом: плотность покоя падает, давление выталкивает облако,
-плавучесть и вихри сворачивают его в гриб, края остывают в дым.
+Colour it with **Colour by temperature** (`blackbody`): hot particles glow with black-body colour, cooling ones turn
+into smoke colour. An explosion is a burst of hot, fuel-rich particles: rest density drops, pressure pushes the cloud
+out, buoyancy and vorticity roll it into a mushroom, the edges cool into smoke.
 
-## Подбор параметров
+## Tuning
 
-- **Соседи.** Статистика вверху показывает среднее число соседей у выбранного эмиттера. Для жидкости хорошо 20–40, для
-  газа 8–20. Меньше 3 — частицы не взаимодействуют (увеличьте h или плотность эмиссии), около 48 — упираются в предел
-  (уменьшите h).
-- **Взрывается или трясётся** — снизьте жёсткость или добавьте подшагов; проверьте, что частицы не рождаются в одной
-  точке (плотное кольцо из тысячи частиц разрывает давлением — в пресете «Капля» у короны давление выключено,
-  жёсткость = 0, и работают только XSPH и вязкость).
-- **Огонь слишком высокий или широкий** — уменьшите плавучесть и расширение, увеличьте сопротивление воздуха.
-- **Жидкость сжимается у дна** — стенки не добавляют плотности, поэтому нижний слой прижимается; помогает жёсткость
-  выше и масштаб плотности покоя ~1.1.
+- **Neighbours.** The stats at the top show the average neighbour count of the selected emitter. Good values: 20–40
+  for fluid, 8–20 for gas. Below 3 — particles do not interact (increase h or the emission density); around 48 — they
+  hit the cap (decrease h).
+- **Explodes or jitters** — lower the stiffness or add substeps; make sure particles are not born at one point (a dense
+  ring of a thousand particles is torn apart by pressure — in the "Drop" preset the crown has pressure off, stiffness 0,
+  and only XSPH and viscosity work).
+- **Fire too tall or too wide** — reduce buoyancy and expansion, increase air drag.
+- **Fluid compresses at the bottom** — the walls add no density, so the bottom layer packs tighter; higher stiffness
+  and a rest density scale of ~1.1 help.
 
-## Производительность
+## Performance
 
-SPH считается на CPU в основном потоке. Ориентиры на десктопе: плотина ~3000 частиц × 2 подшага — около 12 мс на
-кадр; огонь ~1000 частиц — 2–4 мс; взрыв ~1300 — 4–6 мс. Время симуляции видно в статистике. Для десятков тысяч
-частиц нужен перенос на compute-шейдеры (как в Galaxy Engine и Splash).
+SPH runs on the CPU on the main thread. Desktop ballpark: dam break ~3000 particles × 2 substeps — about 12 ms per
+frame; fire ~1000 particles — 2–4 ms; explosion ~1300 — 4–6 ms. Simulation time is shown in the stats. Tens of
+thousands of particles would need compute shaders (as in Galaxy Engine and Splash).

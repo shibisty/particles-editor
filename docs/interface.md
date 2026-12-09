@@ -1,89 +1,91 @@
-# Интерфейс
+# Interface
 
-![Редактор](images/ui-editor.jpg)
+![Editor](images/ui-editor.jpg)
 
-Окно разделено на четыре части: верхняя панель, список эмиттеров и настройки сцены слева, 3D-вид сверху и граф
-выбранного эмиттера снизу. Границу между видом и графом можно перетаскивать.
+The window has four parts: the top bar, the emitter list and scene settings on the left, the 3D view at the top and the
+graph of the selected emitter at the bottom. The border between the view and the graph can be dragged.
 
-## Верхняя панель
+## Top bar
 
-| Элемент | |
+| Control | |
 |---|---|
-| **Пресет** | Загрузить готовую сцену (текущая будет заменена; сохраните её, если нужна). |
-| **Новая** | Пустая сцена с одним эмиттером. |
-| **Открыть… / Сохранить** | Проект в JSON ([формат](project-format.md)). Кроме того, проект автоматически хранится в `localStorage`. |
-| **❚❚ / ▶** (пробел) | Пауза и продолжение. |
-| **↺** (R) | Перезапуск: граф перекомпилируется, время = 0. |
-| **⏭** | Один кадр (1/60 с) на паузе. |
-| **Скорость** | 0.1× … 2×. Меньше 1 — замедленная съёмка с более мелким шагом. Пресет может задать свою (капля — 0.35×). |
-| **🔊 Звук…** | Подключить звуковой модуль, см. [Звук](sound.md). |
-| Статистика | Число частиц, время симуляции кадра, FPS, время сцены; для SPH — среднее число соседей у выбранного эмиттера. |
+| **Пресет** (Preset) | Load a ready-made scene (it replaces the current one — save it first if you need it). |
+| **Новая** (New) | An empty scene with one emitter. |
+| **Открыть… / Сохранить** (Open / Save) | Project as JSON ([format](project-format.md)). The project is also kept in `localStorage` automatically. |
+| **❚❚ / ▶** (Space) | Pause and resume. |
+| **↺** (R) | Restart: the graphs are recompiled, time = 0. |
+| **⏭** | One frame (1/60 s) while paused. |
+| **Скорость** (Speed) | 0.1× … 2×. Below 1 it is slow motion with a smaller step. A preset can set its own (the drop uses 0.35×). |
+| **🔊 Звук…** (Sound) | Connect a sound module, see [Sound](sound.md). |
+| Stats | Particle count, simulation time per frame, FPS, scene time; for SPH — average neighbour count of the selected emitter. |
 
-## Левая панель
+## Left panel
 
-**Эмиттеры** — список эмиттеров сцены:
+**Эмиттеры** (Emitters) — the emitters of the scene:
 
-- клик — выбрать (его граф откроется внизу, а в 3D-виде его гизмо станет ярче);
-- галочка — включить или выключить;
-- двойной клик по имени — переименовать (суб-эмиттеры ищут цель **по имени**: после переименования поправьте блоки «Суб-эмиттер»);
-- цветная точка: зелёная — всё в порядке, жёлтая — есть предупреждения, красная — ошибка компиляции или выполнения;
-- число справа — живые частицы;
-- **+ Эмиттер**, **Копия**, **Удалить**.
+- click — select (its graph opens below and its gizmo in the 3D view gets brighter);
+- checkbox — enable or disable;
+- double-click the name — rename (sub-emitters find their target **by name**: after renaming, update the
+  "Emit into emitter" blocks);
+- coloured dot: green — fine, yellow — warnings, red — compile or runtime error;
+- the number on the right — live particles;
+- **+ Эмиттер**, **Копия**, **Удалить** (add, duplicate, delete).
 
-**Сцена** — фон, сетка земли, гизмо (оси эмиттеров, границы, сферы-коллайдеры), сила bloom, экспозиция и температура
-среды (К), от которой отсчитывают нагрев блоки огня.
+**Сцена** (Scene) — background, ground grid, gizmos (emitter axes, bounds, sphere colliders), bloom strength,
+exposure and ambient temperature (K), from which the fire blocks measure heat.
 
-**Проблемы** — ошибки выбранного эмиттера; ошибка выполнения также всплывает внизу 3D-вида.
+**Проблемы** (Problems) — errors of the selected emitter; a runtime error also pops up at the bottom of the 3D view.
 
-## 3D-вид
+## 3D view
 
 | | |
 |---|---|
-| ЛКМ | Вращать камеру вокруг цели. |
-| ПКМ, средняя кнопка или Shift + ЛКМ | Сдвигать цель. |
-| Колесо | Приближать и отдалять. |
+| Left mouse button | Orbit around the target. |
+| Right / middle button, or Shift + left button | Pan the target. |
+| Wheel | Zoom in and out. |
 
-Положение камеры сохраняется вместе с проектом.
+The camera is saved with the project.
 
-## Граф
+## Graph
 
-![Граф короны всплеска](images/ui-graph.jpg)
+![Graph of the splash crown](images/ui-graph.jpg)
 
-Граф — это редактор blueprintsjs. Красные блоки — события, с них начинаются цепочки. Белые провода (exec) задают
-порядок действий, цветные — передают значения. Блоки без белых пинов (атрибуты, функции, сравнения) вычисляются там, где
-используется их значение. На снимке — граф короны из пресета «Капля»: на каждом кадре частица проверяет условие
-«почти не поднимается, у вершины зубца, с вероятностью 4 %», и если оно выполнено, превращается в отдельную капельку
-(суб-эмиттер «Брызги») и исчезает.
+The graph is the blueprintsjs editor. Red blocks are events: chains start from them. White (exec) wires set the order
+of actions, coloured wires carry values. Blocks without white pins (attributes, functions, comparisons) are evaluated
+where their value is used. The picture shows the crown graph of the "Drop" preset: every frame a particle checks
+"hardly rising, near the top of a lobe, with 4 % chance", and if true it turns into a separate droplet
+(sub-emitter «Брызги», splashes) and disappears.
 
-| Действие | |
+| Action | |
 |---|---|
-| Добавить блок | Перетащить из палитры слева; Tab, двойной клик или ПКМ по пустому месту — поиск. |
-| Соединить | Тянуть от пина к пину. Отпустить провод на пустом месте — поиск подходящих блоков, соединение произойдёт само. |
-| Разорвать | Утащить провод с входа; Alt + клик по пину или проводу. |
-| Выделение | Клик, Shift / Ctrl + клик, рамка по пустому месту. |
-| Копировать / вставить / дублировать | Ctrl + C / V / D (между эмиттерами тоже работает). |
-| Отменить / повторить | Ctrl + Z / Ctrl + Y. |
-| Комментарий вокруг выделенного | C. |
-| Показать всё | F. |
+| Add a block | Drag from the palette on the left; Tab, double-click or right-click on empty space — search. |
+| Connect | Drag from pin to pin. Drop a wire on empty space — search for blocks that fit, connected automatically. |
+| Disconnect | Drag a wire off an input; Alt + click a pin or a wire. |
+| Select | Click, Shift / Ctrl + click, drag a frame on empty space. |
+| Copy / paste / duplicate | Ctrl + C / V / D (works between emitters too). |
+| Undo / redo | Ctrl + Z / Ctrl + Y. |
+| Comment around the selection | C. |
+| Fit all | F. |
 
-### Палитра и поиск
+### Palette and search
 
-![Поиск блоков](images/ui-palette.jpg)
+![Block search](images/ui-palette.jpg)
 
-Блоки сгруппированы: события, эмиттер, SPH, инициализация, обновление, рендер, атрибуты, функции, затем встроенные
-блоки blueprintsjs. Поиск ищет по названиям на русском и английском и по ключевым словам.
+Blocks are grouped: events, emitter, SPH, initialize, update, render, attributes, functions, then the built-in
+blueprintsjs blocks. Search matches Russian and English titles and keywords.
 
-### Настройки блока
+### Block settings
 
-![Настройки блока SPH](images/ui-node-settings.jpg)
+![Settings of the SPH block](images/ui-node-settings.jpg)
 
-Значения входов можно вводить прямо на блоке или в правой панели; там же — описание блока и настройки, у которых нет
-пина (режимы, текстура, градиенты, кривые). Без выделения правая панель показывает переменные графа и подсказки.
+Input values can be typed on the block or in the right panel; the panel also shows the block description and the
+settings without a pin (modes, texture, gradients, curves). With nothing selected it shows the graph variables and
+hints.
 
-### Вкладка JavaScript
+### JavaScript tab
 
-![Скомпилированный код](images/ui-code.jpg)
+![Compiled code](images/ui-code.jpg)
 
-Код, в который компилируется граф. Каждое событие стало вызовом `ctx.E.on(...)`, каждый блок — несколькими строками,
-которые читают и пишут атрибуты частицы `__S.<атрибут>[__i]`. Комментарий `// n12 · Splash velocity` ведёт к блоку:
-клик по нему выделяет блок в графе. Подробнее — в [Как это устроено](concepts.md#во-что-компилируется-граф).
+The code the graph compiles to. Each event became a call to `ctx.E.on(...)`, each block a few lines that read and write
+the particle attributes `__S.<attribute>[__i]`. A comment like `// n12 · Splash velocity` points to its block: clicking
+it selects the block in the graph. More in [How it works](concepts.md#what-a-graph-compiles-to).

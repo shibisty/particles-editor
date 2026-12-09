@@ -1,7 +1,7 @@
-# Формат проекта
+# Project format
 
-Проект — JSON. «Сохранить» скачивает его, «Открыть…» загружает; текущий проект также лежит в `localStorage` браузера
-под ключом `particles-system:project`.
+A project is JSON. "Save" downloads it, "Open…" loads it; the current project is also kept in the browser's
+`localStorage` under the `particles-system:project` key.
 
 ```json
 {
@@ -23,32 +23,32 @@
       "id": "em_…",
       "name": "Пламя свечи",
       "enabled": true,
-      "blueprint": { "…": "blueprint blueprintsjs" }
+      "blueprint": { "…": "a blueprintsjs blueprint" }
     }
   ]
 }
 ```
 
-## Сцена
+## Scene
 
-| Поле | | |
+| Field | | |
 |---|---|---|
-| `background` | цвет | Фон (и окружение для отражений жидкости и воды). |
-| `ground` | bool | Сетка земли. |
-| `gizmos` | bool | Оси, границы, коллайдеры. |
-| `bloom` | 0…2 | Сила свечения. |
-| `exposure` | 0.2…3 | Экспозиция перед тонмаппингом. |
-| `ambientTemp` | K | Температура среды: начальная температура частиц, отсчёт плавучести. |
-| `timeScale` | 0.1…2 | Скорость времени при открытии. |
-| `camera` | объект | Положение камеры (yaw, pitch — радианы; dist — м; target — точка, вокруг которой вращается камера). |
+| `background` | colour | Background (also the environment for fluid and water reflections). |
+| `ground` | bool | Ground grid. |
+| `gizmos` | bool | Axes, bounds, colliders. |
+| `bloom` | 0…2 | Glow strength. |
+| `exposure` | 0.2…3 | Exposure before tone mapping. |
+| `ambientTemp` | K | Ambient temperature: start temperature of particles, reference for buoyancy. |
+| `timeScale` | 0.1…2 | Time speed when opened. |
+| `camera` | object | Camera (yaw, pitch — radians; dist — m; target — the point the camera orbits). |
 
-## Эмиттер
+## Emitter
 
-| Поле | |
+| Field | |
 |---|---|
-| `id` | Уникальный идентификатор. |
-| `name` | Имя в списке; по нему ищут суб-эмиттеры. |
-| `enabled` | Выключенные эмиттеры не компилируются. |
-| `blueprint` | Граф в формате blueprintsjs (`nodes`, `links`, `variables`, `comments`, …): см. документацию blueprintsjs — «Blueprint format». Тип блока — `type` (`ps.…` или встроенный), значения входов и настроек — в `props`. |
+| `id` | Unique id. |
+| `name` | Name in the list; sub-emitters find emitters by it. |
+| `enabled` | Disabled emitters are not compiled. |
+| `blueprint` | The graph in the blueprintsjs format (`nodes`, `links`, `variables`, `comments`, …): see the blueprintsjs docs, "Blueprint format". The block type is `type` (`ps.…` or a built-in one); input and setting values are in `props`. |
 
-Граф всегда компилируется как `component` (функция `(root, ctx)`), какое бы значение `kind` ни стояло в blueprint.
+The graph is always compiled as a `component` (a `(root, ctx)` function), whatever `kind` the blueprint says.

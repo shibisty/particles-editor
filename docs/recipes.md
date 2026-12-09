@@ -1,98 +1,98 @@
-# Рецепты
+# Recipes
 
-Короткие схемы типовых эффектов. Стрелка `→` — белый провод (порядок), «из X» — подключённое значение.
+Short schemes of common effects. An arrow `→` is a white wire (order); "from X" is a connected value. Block names are
+the English titles; the [block reference](nodes.md) gives the Russian name to search for.
 
-## Огонь из спрайт-листа
-
-```
-Старт эмиттера → Основное (предпрогрев) → Форма (диск) → Эмиссия (40–80) → Рендер (billboard, additive, «Пламя, круглое», life)
-При рождении   → Время жизни (0.6–1) → Размер → Поворот (±10°) → Цвет (#ffd8a8, яркость 2)
-Обновление     → Сила (0, 2, 0) → Шум (curl) → Размер по времени жизни (custom 0:0.4, 0.25:1, 1:0.3) → Цвет по времени жизни
-```
-
-Дым — отдельным эмиттером с рендером `alpha` + сортировка и **меньшим** «Порядком отрисовки», чем у пламени.
-
-## Суб-эмиттер (брызги при ударе, дым после пламени)
-
-1. Сделайте эмиттер-приёмник (например, «Брызги»): «Эмиссия» = 0, «Форма» — точка или полусфера (её форма и скорость
-   прибавляются к точке удара).
-2. В исходном эмиттере: **Столкновения** (земля, при необходимости «Гибель при ударе») и событие
-   **При столкновении** → **Суб-эмиттер** («Имя эмиттера» = `Брызги`, количество, наследование скорости, вероятность).
-3. То же для смерти: **При смерти частицы** → Суб-эмиттер.
-
-Имя должно совпадать с именем эмиттера в списке.
-
-## Круги на воде от капель
+## Sprite-sheet fire
 
 ```
-Старт эмиттера → … → Водная гладь (уровень 0, область 8 м) → Столкновения (земля y = 0, гибель при ударе)
-При столкновении → Волна на воде (амплитуда 0.004–0.006)
+On emitter start  → Main (prewarm) → Shape (disc) → Rate over time (40–80) → Renderer (billboard, additive, round flame, life)
+On particle spawn → Set lifetime (0.6–1) → Set size → Set rotation (±10°) → Set colour (#ffd8a8, intensity 2)
+Particle update   → Add force (0, 2, 0) → Curl noise → Size over lifetime (custom 0:0.4, 0.25:1, 1:0.3) → Colour over lifetime
 ```
 
-Подробно — пресет «Дождь над водой».
+Smoke goes into a separate emitter with `alpha` + sorting and a **lower** "Draw order" than the flame.
 
-## Корона всплеска
+## Sub-emitter (splashes on impact, smoke after a flame)
 
-Эмиттер-приёмник «Корона»: форма **окружность** (радиус удара), при рождении **Скорость всплеска** (Вверх, Зубцов,
-Растяжка листа). Без SPH — просто брызги-лист (как «Мини-корона»), с **SPH: жидкость** (жёсткость 0, XSPH 0.03) и
-рендером `fluid` — сплошной лист воды.
+1. Make a receiving emitter (say, «Брызги»): "Rate over time" = 0, "Shape" — point or hemisphere (its shape and speed
+   are added to the impact point).
+2. In the source emitter: **Collision** (ground, "Kill on hit" if needed) and the **On particle collision** event →
+   **Emit into emitter** ("Emitter name" = `Брызги`, count, inherit velocity, chance).
+3. The same for death: **On particle death** → Emit into emitter.
 
-## Движение эмиттера по траектории
+The name must match the emitter name in the list.
 
-```
-Каждый кадр ─время→ «Выражение» «Math.cos(a) * 2» ─→ Позиция эмиттера.X
-              └────→ «Выражение» «Math.sin(a) * 2» ─→ Позиция эмиттера.Z
-```
-
-С **Эмиссией по расстоянию** след будет густым на быстрых участках и редким на медленных.
-
-## Условие для частицы
-
-Чистые блоки + **Условие** (`flow.branch`) в «Обновлении»:
+## Ripples from drops
 
 ```
-Скорость частицы.V Y ─→ Сравнить (<, 0.3) ─┐
-Позиция частицы.Y    ─→ Сравнить (>, 1)   ─┴→ И ─→ Условие.Условие
-Обновление → Условие ─Да→ Суб-эмиттер → Убить частицу
+On emitter start      → … → Water surface (level 0, area 8 m) → Collision (ground y = 0, kill on hit)
+On particle collision → Ripple on water (amplitude 0.004–0.006)
 ```
 
-## Живой свет: ореол и мерцание
+See the "Rain on water" preset.
 
-Одна частица: «Залп» 1 в момент 0, «Время жизни» 1e9, рендер `billboard` + additive + «Свечение», размер 1–3 м, цвет
-тёплый с альфой 0.15–0.25; в «Обновлении» — **Мерцание** (скорость 3–7, сила 0.15–0.35). Добавьте **Точечный свет**
-с тем же мерцанием, если рядом есть `surface`/`sphere`-предметы.
+## Splash crown
 
-## Статичный предмет из частиц
+A receiving "crown" emitter: **circle** shape (impact radius), **Splash velocity** at spawn (Up speed, Lobes, Sheet
+spread). Without SPH it is a sheet of splashes (like «Мини-корона»); with **SPH fluid** (stiffness 0, XSPH 0.03) and the
+`fluid` render it is a continuous sheet of water.
 
-**Заполнить цилиндр** (или **Заполнить объём**) в «Старт эмиттера», «Эмиссия» = 0, «Время жизни» 1e9, никаких сил,
-рендер `surface` (гладко) или `sphere`. «Оболочка» > 0 создаёт только поверхность. Чтобы другие эмиттеры могли
-**добавлять** частицы к предмету (натёки), поставьте ему форму «точка» со скоростью 0 — тогда частицы суб-эмиттера
-встают ровно туда, куда их послали.
-
-## Стекающие капли
-
-Невидимая головка (рендер `none`) с начальной скоростью вниз, **Сопротивлением** и случайным временем жизни; в
-«Обновлении» — **Суб-эмиттер** в эмиттер-след с вероятностью 0.3–0.6 за кадр, в «При смерти» — несколько частиц
-(утолщение на конце). Смотрите «Стекающий воск» в пресете «Свеча».
-
-## Горячий газ
+## Moving the emitter along a path
 
 ```
-Старт эмиттера → Форма (диск) → Эмиссия → SPH: огонь / взрыв → Рендер (alpha, «Дым (процедурный)», сортировка)
-При рождении   → Время жизни → Размер → Температура (1200–1600) → Топливо (0.6–1)
-Обновление     → Цвет по температуре (blackbody) → Размер по времени жизни → Появление / угасание
+Every frame ─time→ Expression "Math.cos(a) * 2" ─→ Set emitter position.X
+            └────→ Expression "Math.sin(a) * 2" ─→ Set emitter position.Z
 ```
 
-Для взрыва: «Эмиссия» 0 + «Залп» 1000–1500 частиц в сфере, температура 2000–3000, «Случайная скорость», «Подмес
-воздуха» 2–3. Подбор — в [SPH](sph.md#подбор-параметров).
+With **Rate over distance** the trail is dense on fast parts and sparse on slow ones.
 
-## Свой код
+## A condition per particle
 
-- **Выражение** — одно выражение от входов `a` и `b` (например, `Math.sin(a * 3) * 0.5`).
-- **JavaScript** — несколько строк; внутри событий частиц доступны `__S`, `__i`, `__dt` и весь `ctx` (см.
-  [Как это устроено](concepts.md#что-доступно-из-кода)):
+Pure blocks + **Branch** (`flow.branch`) in "Particle update":
+
+```
+Particle velocity.V Y ─→ Compare (<, 0.3) ─┐
+Particle position.Y   ─→ Compare (>, 1)   ─┴→ And ─→ Branch.Condition
+Particle update → Branch ─True→ Emit into emitter → Kill particle
+```
+
+## Living light: glow and flicker
+
+One particle: "Burst" of 1 at time 0, "Set lifetime" 1e9, `billboard` + additive + "Glow" texture, size 1–3 m, a warm
+colour with alpha 0.15–0.25; in "Particle update" — **Flicker** (speed 3–7, amount 0.15–0.35). Add a **Point light**
+with the same flicker if there are `surface` / `sphere` props nearby.
+
+## A static prop from particles
+
+**Fill cylinder** (or **Fill box**) in "On emitter start", "Rate over time" = 0, "Set lifetime" 1e9, no forces, render
+`surface` (smooth) or `sphere`. "Shell" > 0 creates only the surface. To let other emitters **add** particles to the
+prop (wax runs), give it a "point" shape with zero speed — then sub-emitted particles land exactly where they were sent.
+
+## Dripping
+
+An invisible head (render `none`) with a downward start velocity, **Drag** and a random lifetime; in "Particle update"
+— **Emit into emitter** into the trail emitter with chance 0.3–0.6 per frame, in "On particle death" — a few particles
+(a blob at the end). See «Стекающий воск» (dripping wax) in the "Candle" preset.
+
+## Hot gas
+
+```
+On emitter start  → Shape (disc) → Rate over time → SPH fire / explosion → Renderer (alpha, procedural smoke, sorted)
+On particle spawn → Set lifetime → Set size → Set temperature (1200–1600) → Set fuel (0.6–1)
+Particle update   → Colour by temperature (blackbody) → Size over lifetime → Fade in / out
+```
+
+For an explosion: "Rate over time" 0 + a "Burst" of 1000–1500 particles in a sphere, temperature 2000–3000, "Random
+velocity", "Entrainment" 2–3. Tuning — in [SPH](sph.md#tuning).
+
+## Your own code
+
+- **Expression** — one expression of the inputs `a` and `b` (e.g. `Math.sin(a * 3) * 0.5`).
+- **JavaScript** — several lines; inside particle events `__S`, `__i`, `__dt` and the whole `ctx` are available (see
+  [How it works](concepts.md#what-is-available-to-code)):
 
   ```js
-  // поднять частицы, которые ниже нуля, и перекрасить их
+  // lift particles that went below zero and recolour them
   if (__S.py[__i] < 0) { __S.py[__i] = 0; __S.r[__i] = 2; }
   ```

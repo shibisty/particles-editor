@@ -1,37 +1,37 @@
-# Звук
+# Sound
 
-Удары частиц могут звучать. Сам звук синтезирует отдельный **редактор звука** (`../sound-editor`): его граф
-экспортируется кнопкой «JS-модуль» в файл `*.sound.js`. Физическая модель поверхности (материал, мокрость, лужи, лёд,
-снег) получает каждый удар и сама решает, как он звучит.
+Particle impacts can make sound. The sound itself is synthesised by a separate **sound editor** (`../sound-editor`):
+its graph is exported with the «JS-модуль» (JS module) button into a `*.sound.js` file. A physical surface model (material, wetness,
+puddles, ice, snow) receives every impact and decides how it sounds.
 
-## Подключение
+## Connecting
 
-1. В редакторе звука соберите граф с узлом **«Удары частиц»** (подходит пример «Удары частиц о поверхность») и
-   экспортируйте **JS-модуль**.
-2. В редакторе частиц нажмите **🔊 Звук…** и выберите файл `*.sound.js`. Кнопка покажет имя модуля.
-3. В эмиттере, который должен звучать, поставьте блок **Звук удара** в событие **При столкновении** (нужен блок
-   «Столкновения» или «Границы»).
+1. In the sound editor, build a graph with a **Particle impacts** node («Удары частиц»; the example «Удары частиц о
+   поверхность» — particle impacts on a surface — fits) and export the **JS module**.
+2. In the particle editor press **🔊 Звук…** (Sound) and pick the `*.sound.js` file. The button shows the module name.
+3. In the emitter that should sound, put an **Impact sound** block into the **On particle collision** event (it needs a
+   "Collision" or "Bounds box" block).
 
-Пресеты «Дождь» и «Дождь над водой» уже передают удары — достаточно загрузить звук.
+The "Rain" and "Rain on water" presets already send impacts — just load a sound.
 
-## Блок «Звук удара»
+## The "Impact sound" block
 
 | | |
 |---|---|
-| Канал | Должен совпадать с узлом «Удары частиц» в графе звука (по умолчанию `particles`). |
-| Масса, кг | Масса частицы для звука (капля дождя ~3·10⁻⁵ кг). |
-| Размер, м | 0 — шар воды (если «Жидкость») или камня этой массы. |
-| Жидкость | Капля или твёрдое тело. |
-| Упругость | 0 — капля растекается, 1 — отскакивает. |
-| Вероятность | Чтобы звучал не каждый удар. |
+| Channel | Must match the "Particle impacts" node in the sound graph (default `particles`). |
+| Mass, kg | Particle mass for the sound (a raindrop is ~3·10⁻⁵ kg). |
+| Size, m | 0 — a sphere of water (if "Liquid") or stone of that mass. |
+| Liquid | A drop or a solid. |
+| Restitution | 0 — the drop spreads, 1 — it bounces. |
+| Chance | So that not every impact sounds. |
 
-Звук получает положение удара **относительно камеры** (слушатель — камера, «вперёд» — куда она смотрит) и скорость в
-поверхность. Скорость берётся из атрибута `vimp`: столкновение записывает её **до** отскока, потому что после отскока
-с `bounce = 0` скорость уже нулевая.
+The sound gets the impact position **relative to the camera** (the listener is the camera, "ahead" is where it looks)
+and the speed into the surface. The speed comes from the `vimp` attribute: the collision writes it **before** the
+bounce, because with `bounce = 0` the velocity is already zero after it.
 
-## Технически
+## Under the hood
 
-Модуль экспортирует `createSound(audioContext) → { node, impacts(channel, data, span) }`. Редактор частиц копит удары
-за кадр и отдаёт их пачкой: для каждого удара — `x, y, z` относительно слушателя (y вверх, −z вперёд), скорость, масса,
-размер, жидкость (1/0), упругость. `AudioContext` создаётся по клику на кнопку (браузеры разрешают звук только после
-действия пользователя).
+The module exports `createSound(audioContext) → { node, impacts(channel, data, span) }`. The particle editor collects
+the impacts of a frame and hands them over in one batch: for each impact — `x, y, z` relative to the listener (y up, −z
+ahead), speed, mass, size, liquid (1/0), restitution. The `AudioContext` is created on the button click (browsers allow
+audio only after a user action).

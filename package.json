@@ -2,7 +2,7 @@
   "name": "particles-system-editor",
   "version": "0.1.0",
   "private": true,
-  "description": "Редактор систем частиц на графах blueprintsjs: модули в духе Shuriken, SPH-жидкость, SPH-огонь и взрывы.",
+  "description": "Particle system editor on blueprintsjs graphs: Shuriken-style modules, SPH fluid, SPH fire and explosions.",
   "type": "module",
   "scripts": {
     "dev": "vite",

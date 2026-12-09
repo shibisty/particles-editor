@@ -1003,7 +1003,7 @@ function torch(): Project {
 }
 
 
-/** Wax runs: a drip head slides down the side, slows, and leaves wax particles in the "Натёки" emitter. */
+/** Wax runs: a drip head slides down the side, slows, and leaves wax particles in the wax-runs emitter ("Натёки"). */
 function waxRuns(color: string, size: number): EmitterDoc {
   return emitter('Натёки', {
     chains: [
