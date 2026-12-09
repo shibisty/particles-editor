@@ -1,0 +1,21 @@
+{
+  "name": "particles-system-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Редактор систем частиц на графах blueprintsjs: модули в духе Shuriken, SPH-жидкость, SPH-огонь и взрывы.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "docs:nodes": "node scripts/gen-nodes.mjs"
+  },
+  "dependencies": {
+    "blueprintsjs": "file:../../../npm/blueprintsjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vite": "^6.3.0"
+  }
+}

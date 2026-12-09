@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Редактор систем частиц</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='18' r='7' fill='%23ff9a3c'/><circle cx='9' cy='9' r='3' fill='%23ffd27a'/><circle cx='24' cy='8' r='2' fill='%23ffd27a'/></svg>" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="top">
+        <div class="brand"><span class="logo"></span>Частицы<small>редактор</small></div>
+        <label class="field">
+          <span>Пресет</span>
+          <select id="preset"></select>
+        </label>
+        <button id="btnNew" title="Пустая сцена с одним эмиттером">Новая</button>
+        <button id="btnOpen" title="Открыть проект (.json)">Открыть…</button>
+        <button id="btnSave" title="Скачать проект (.json)">Сохранить</button>
+        <span class="sep"></span>
+        <button id="btnPlay" class="icon" title="Пауза / пуск (пробел)">❚❚</button>
+        <button id="btnRestart" class="icon" title="Перезапуск (R)">↺</button>
+        <button id="btnStep" class="icon" title="Шаг на кадр">⏭</button>
+        <label class="field">
+          <span>Скорость</span>
+          <select id="speed">
+            <option value="0.1">0.1×</option>
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+        <span class="sep"></span>
+        <button id="btnSound" title="Загрузить звук — модуль *.sound.js из редактора звука (shader-editor/sound-editor, «JS-модуль»): удары частиц с блоком «Звук удара» будут звучать">🔊 Звук…</button>
+        <input id="soundFile" type="file" accept=".js,text/javascript" hidden />
+        <span class="grow"></span>
+        <span id="stats" class="stats"></span>
+      </header>
+
+      <aside class="side">
+        <section>
+          <h3>Эмиттеры</h3>
+          <ul id="emitters" class="emitters"></ul>
+          <div class="row">
+            <button id="addEm">+ Эмиттер</button>
+            <button id="dupEm" title="Дублировать выбранный">Копия</button>
+            <button id="delEm" title="Удалить выбранный">Удалить</button>
+          </div>
+        </section>
+        <section>
+          <h3>Сцена</h3>
+          <div class="grid">
+            <label>Фон</label><input id="scBg" type="color" />
+            <label>Земля</label><input id="scGround" type="checkbox" />
+            <label>Гизмо</label><input id="scGizmo" type="checkbox" checked />
+            <label>Bloom</label><input id="scBloom" type="range" min="0" max="2" step="0.05" />
+            <label>Экспозиция</label><input id="scExposure" type="range" min="0.2" max="3" step="0.05" />
+            <label>Темп. среды, K</label><input id="scAmbient" type="number" min="1" max="5000" step="10" />
+          </div>
+        </section>
+        <section id="problems" class="problems"></section>
+        <section class="help">
+          <h3>Подсказки</h3>
+          <p><b>Вид:</b> ЛКМ — вращать, ПКМ или Shift+ЛКМ — сдвиг, колесо — масштаб.</p>
+          <p><b>Граф:</b> Tab, двойной клик или ПКМ — поиск блока; перетащите провод в пустоту — подходящие блоки. События «Старт эмиттера», «При рождении», «Обновление», «При смерти», «При столкновении», «Каждый кадр» — точки входа.</p>
+          <p><b>SPH:</b> блок «SPH: жидкость» + «Границы» + «Заполнить объём»; «SPH: огонь / взрыв» — частицам нужны температура и топливо.</p>
+          <p>Суб-эмиттеры ссылаются на эмиттер по имени.</p>
+        </section>
+      </aside>
+
+      <main class="main">
+        <div id="viewport" class="viewport">
+          <canvas id="gl"></canvas>
+          <div id="toast" class="toast" hidden></div>
+        </div>
+        <div id="splitter" class="splitter" title="Перетащите, чтобы изменить размер"></div>
+        <div id="graph" class="graph"></div>
+      </main>
+    </div>
+    <input id="file" type="file" accept=".json,application/json" hidden />
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
