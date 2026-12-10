@@ -5,7 +5,7 @@
 You need Node.js 18+ and a browser with WebGL2 (any current Chrome, Edge, Firefox or Safari).
 
 ```sh
-npm install      # blueprintsjs is installed from a local folder (file: path in package.json)
+npm install      # @blueprintsjs/core, dom, editor from npm; @blueprintsjs/particles from the monorepo
 npm run dev      # http://localhost:5180
 ```
 
@@ -17,9 +17,10 @@ npm run dev      # http://localhost:5180
 | `npm run typecheck` | Type check only. |
 | `npm run docs:nodes` | Regenerate the [block reference](nodes.md) from the code. |
 
-> **blueprintsjs** is linked as `"blueprintsjs": "file:…"` in `package.json`. The path is relative: if you move the
-> project folder or the library, fix the path and run `npm install` again, otherwise the build fails with
-> `Cannot find module 'blueprintsjs'`.
+> **@blueprintsjs/particles** (the particle blocks) is linked as `"file:../../../npm/blueprintsjs/packages/particles"`
+> in `package.json`. `vite.config.ts` and `tsconfig.json` read its TypeScript source from the same folder. The path is
+> relative: if you move the project folder or the monorepo, fix it in those three files and run `npm install` again,
+> otherwise the build fails with `Cannot find module '@blueprintsjs/particles'`.
 
 ## First run
 

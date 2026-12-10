@@ -5,8 +5,8 @@
  * use the solvers (dam break as in Splash / Galaxy Engine, buoyant fire, explosion).
  */
 
-import { createBlueprint, type Blueprint, type NodeDef } from 'blueprintsjs';
-import { PARTICLE_NODES } from './nodes/particleNodes';
+import type { NodeDef } from '@blueprintsjs/core';
+import { PARTICLE_NODES, createParticleGraph, type ParticleGraph } from '@blueprintsjs/particles';
 import { defaultScene, type EmitterDoc, type Project, type SceneSettings } from './sim/World';
 
 type Step = [type: string, props?: Record<string, unknown>, id?: string];
@@ -40,9 +40,9 @@ export function uid(prefix = 'em'): string {
   return `${prefix}_${Date.now().toString(36)}${seq.toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
 }
 
-export function graph(name: string, g: Graph): Blueprint {
-  const nodes: Blueprint['nodes'] = [];
-  const links: Blueprint['links'] = [];
+export function graph(name: string, g: Graph): ParticleGraph {
+  const nodes: ParticleGraph['nodes'] = [];
+  const links: ParticleGraph['links'] = [];
   let k = 0;
   let y = 40;
   const pos = new Map<string, [number, number]>();
@@ -82,7 +82,7 @@ export function graph(name: string, g: Graph): Blueprint {
       if (n && a) n.pos = [a.pos[0] + dx, a.pos[1] + dy];
     }
   }
-  return createBlueprint({ name, kind: 'global', nodes, links });
+  return createParticleGraph({ name, nodes, links });
 }
 
 function emitter(name: string, g: Graph, layout = false): EmitterDoc & { layout?: boolean } {

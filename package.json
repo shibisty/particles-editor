@@ -2,7 +2,7 @@
   "name": "particles-system-editor",
   "version": "0.1.0",
   "private": true,
-  "description": "Particle system editor on blueprintsjs graphs: Shuriken-style modules, SPH fluid, SPH fire and explosions.",
+  "description": "Particle system editor on blueprintsjs graphs (@blueprintsjs/particles): Shuriken-style modules, SPH fluid, SPH fire and explosions.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,10 @@
     "docs:nodes": "node scripts/gen-nodes.mjs"
   },
   "dependencies": {
-    "blueprintsjs": "file:../../../npm/blueprintsjs"
+    "@blueprintsjs/core": "^1.0.0",
+    "@blueprintsjs/dom": "^1.0.0",
+    "@blueprintsjs/editor": "^1.0.0",
+    "@blueprintsjs/particles": "file:../../../npm/blueprintsjs/packages/particles"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

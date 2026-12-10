@@ -23,7 +23,7 @@ A project is JSON. "Save" downloads it, "Open…" loads it; the current project 
       "id": "em_…",
       "name": "Пламя свечи",
       "enabled": true,
-      "blueprint": { "…": "a blueprintsjs blueprint" }
+      "blueprint": { "type": "particles", "…": "a blueprintsjs graph" }
     }
   ]
 }
@@ -49,6 +49,6 @@ A project is JSON. "Save" downloads it, "Open…" loads it; the current project 
 | `id` | Unique id. |
 | `name` | Name in the list; sub-emitters find emitters by it. |
 | `enabled` | Disabled emitters are not compiled. |
-| `blueprint` | The graph in the blueprintsjs format (`nodes`, `links`, `variables`, `comments`, …): see the blueprintsjs docs, "Blueprint format". The block type is `type` (`ps.…` or a built-in one); input and setting values are in `props`. |
+| `blueprint` | The graph in the blueprintsjs format (`nodes`, `links`, `variables`, `comments`, …): see the blueprintsjs docs, "Blueprint format". Its `type` is `particles`; graphs saved without a type are read as particle graphs. The block type is `type` (`ps.…` or a built-in one); input and setting values are in `props`. |
 
 The graph is always compiled as a `component` (a `(root, ctx)` function), whatever `kind` the blueprint says.

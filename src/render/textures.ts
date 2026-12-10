@@ -1,4 +1,4 @@
-import { TEXTURES } from './textureList';
+import { TEXTURES } from '@blueprintsjs/particles';
 
 /** Procedural particle sprites, drawn on a canvas. White RGB, shape in alpha. */
 function procedural(id: string): HTMLCanvasElement {

@@ -1,10 +1,11 @@
 /**
  * The scene: emitters compiled from blueprints, stepped together. Sub-emitters route through
- * `subEmit(name, …)`. Each emitter's blueprint is compiled with blueprintsjs `buildStandalone`
+ * `subEmit(name, …)`. Each emitter's graph is compiled with `compileParticles` (@blueprintsjs/particles)
  * and run with `ctx = { E: emitter, W: world, P: lib }`.
  */
 
-import { buildStandalone, type Blueprint, type Diagnostic, type NodeRegistry } from 'blueprintsjs';
+import type { Diagnostic, NodeRegistry } from '@blueprintsjs/core';
+import { compileParticles, type ParticleGraph } from '@blueprintsjs/particles';
 import { Emitter } from './Emitter';
 import { lib } from './lib';
 import { curl3, simplex3 } from './noise';
@@ -13,7 +14,7 @@ export interface EmitterDoc {
   id: string;
   name: string;
   enabled: boolean;
-  blueprint: Blueprint;
+  blueprint: ParticleGraph;
 }
 
 export interface SceneSettings {
@@ -187,7 +188,7 @@ export class World {
       const em = new Emitter(doc.id, doc.name, this);
       const info: CompiledInfo = { id: doc.id, code: '', diagnostics: [], error: null };
       try {
-        const res = buildStandalone({ ...doc.blueprint, kind: 'component' }, this.registry, { comments: true });
+        const res = compileParticles(doc.blueprint, this.registry, { comments: true });
         info.code = res.code;
         info.diagnostics = res.diagnostics;
         // eslint-disable-next-line no-new-func

@@ -1,6 +1,6 @@
 # Documentation
 
-A particle system editor: the behaviour of every emitter is a [blueprintsjs](https://www.npmjs.com/package/blueprintsjs)
+A particle system editor: the behaviour of every emitter is a [blueprintsjs](https://www.npmjs.com/org/blueprintsjs)
 graph compiled to JavaScript and run for every particle. The simulation runs on the CPU (SPH included), rendering is
 WebGL2. The editor UI is in Russian; the docs give the Russian labels where you need to find something on screen.
 

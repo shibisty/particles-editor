@@ -82,7 +82,7 @@ The normalised age `age / life` (0…1) is the input of all "… over lifetime" 
 
 ## What a graph compiles to
 
-A graph is compiled by blueprintsjs `buildStandalone` into plain JS and run with a `ctx` object:
+A graph is compiled by `compileParticles` (`@blueprintsjs/particles`, built on the `@blueprintsjs/dom` compiler) into plain JS and run with a `ctx` object:
 
 ```js
 function (root, ctx) {

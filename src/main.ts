@@ -1,31 +1,21 @@
 import './ui/styles.css';
-import { BUILTIN_NODES, NodeRegistry, buildStandalone, normalizeBlueprint, type Blueprint } from 'blueprintsjs';
-import { CATEGORY_COLORS, GraphEditor, createText } from 'blueprintsjs/editor';
-import { ru } from 'blueprintsjs/locales';
-import { KEEP_BUILTINS, LABELS_RU, PARTICLE_NODES, RU } from './nodes/particleNodes';
+import { normalizeBlueprint } from '@blueprintsjs/core';
+import { ru as domRu } from '@blueprintsjs/dom/locales';
+import { GraphEditor, createText } from '@blueprintsjs/editor';
+import { ru as editorRu } from '@blueprintsjs/editor/locales';
+import { PARTICLES, compileParticles, createParticleRegistry, type ParticleGraph } from '@blueprintsjs/particles';
+import { particlesEditor } from '@blueprintsjs/particles/editor';
+import { ru as particlesRu } from '@blueprintsjs/particles/locales';
 import { PRESETS, newEmitter, uid } from './presets';
 import { Renderer } from './render/Renderer';
 import { World, defaultScene, type EmitterDoc, type Project } from './sim/World';
 
 // ----------------------------------------------------------------------------- registry & text
 
-// particle blocks first (palette order), then the useful built-ins (flow, math, logic, code)
-const registry = new NodeRegistry([...PARTICLE_NODES, ...BUILTIN_NODES.filter((d) => KEEP_BUILTINS.has(d.type))]);
-
-Object.assign(CATEGORY_COLORS, {
-  'ps.events': '#b33',
-  'ps.emitter': '#7a4fc9',
-  'ps.spawn': '#2f7d4a',
-  'ps.update': '#2a6aa8',
-  'ps.render': '#b0662a',
-  'ps.sph': '#1f8a8a',
-  'ps.data': '#555d6b',
-  'ps.math': '#555d6b',
-});
-
-const labels: Record<string, string> = {};
-for (const [k, v] of Object.entries(LABELS_RU)) labels[`label.${k}`] = v;
-const t = createText({ ...RU, ...labels }, ru);
+// scripting (pin types, compiler, shared built-ins) + the particle nodes of @blueprintsjs/particles
+const registry = createParticleRegistry();
+// the first dictionary wins: particles, then scripting, then the editor's UI
+const t = createText(particlesRu, domRu, editorRu);
 
 // ----------------------------------------------------------------------------- state
 
@@ -35,7 +25,7 @@ type Doc = EmitterDoc & { layout?: boolean };
 
 let project: Project;
 let selectedId: string | null = null;
-let editor: GraphEditor | null = null;
+let editor: GraphEditor<ParticleGraph> | null = null;
 let playing = true;
 let speed = 1;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -96,7 +86,8 @@ function loadProject(p: Project, keepCamera = false): void {
       id: e.id || uid(),
       name: e.name || 'Эмиттер',
       enabled: e.enabled !== false,
-      blueprint: { ...(normalizeBlueprint(e.blueprint) as Blueprint), kind: 'global' },
+      // graphs saved before the `particles` graph type existed have no type
+      blueprint: normalizeBlueprint<ParticleGraph>({ ...e.blueprint, type: PARTICLES }, registry),
     })),
   };
   const c = project.scene.camera;
@@ -180,20 +171,15 @@ function mountEditor(): void {
     host.innerHTML = '<p style="padding:20px;color:#8a91a2">Добавьте эмиттер слева.</p>';
     return;
   }
-  editor = new GraphEditor({
+  editor = new GraphEditor<ParticleGraph>({
     blueprint: doc.blueprint,
     registry,
     t,
     embedded: true,
     theme: 'dark',
     clipboardKey: 'particles-system:clipboard',
-    code: (bp) => {
-      try {
-        return buildStandalone({ ...bp, kind: 'component' }, registry).code;
-      } catch (e) {
-        return `// ${(e as Error).message}`;
-      }
-    },
+    extensions: [particlesEditor({ code: (bp) => `(${compileParticles(bp, registry, { comments: true }).code});
+` })],
     onChange: (bp) => {
       doc.blueprint = bp;
       if (bp.name && bp.name !== doc.name) {

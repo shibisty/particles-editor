@@ -3,13 +3,49 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "strict": true,
     "noUnusedLocals": false,
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "types": []
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "@blueprintsjs/particles": [
+        "../../../npm/blueprintsjs/packages/particles/src/index.ts"
+      ],
+      "@blueprintsjs/particles/editor": [
+        "../../../npm/blueprintsjs/packages/particles/src/editor/index.ts"
+      ],
+      "@blueprintsjs/particles/locales": [
+        "../../../npm/blueprintsjs/packages/particles/src/locales/index.ts"
+      ],
+      "@blueprintsjs/core": [
+        "./node_modules/@blueprintsjs/core"
+      ],
+      "@blueprintsjs/dom": [
+        "./node_modules/@blueprintsjs/dom"
+      ],
+      "@blueprintsjs/dom/*": [
+        "./node_modules/@blueprintsjs/dom/dist/*/index.d.ts"
+      ],
+      "@blueprintsjs/editor": [
+        "./node_modules/@blueprintsjs/editor"
+      ],
+      "@blueprintsjs/editor/*": [
+        "./node_modules/@blueprintsjs/editor/dist/*/index.d.ts"
+      ],
+      "blueprintsjs": [
+        "./node_modules/@blueprintsjs/core"
+      ]
+    }
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

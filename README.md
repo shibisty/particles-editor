@@ -2,7 +2,7 @@
 
 ![SPH explosion, splash crown, candle, rain on water](docs/images/hero.jpg)
 
-A browser VFX editor. The behaviour of every emitter is a **[blueprintsjs](https://www.npmjs.com/package/blueprintsjs)
+A browser VFX editor. The behaviour of every emitter is a **[blueprintsjs](https://www.npmjs.com/org/blueprintsjs)
 graph** compiled to plain JavaScript and run for every particle. It has Unity Shuriken-style modules, **SPH** for fluids
 and hot gas (fire and explosions — SPH that "rises"), screen-space fluid rendering, water with thousands of ripples,
 smooth surfaces made of particles, a point light and impact sound. The editor UI is in Russian.
@@ -42,15 +42,18 @@ smooth surfaces made of particles, a point light and impact sound. The editor UI
 ## Quick start
 
 ```sh
-npm install      # blueprintsjs is installed from a local folder (file: path in package.json)
+npm install      # @blueprintsjs/core, dom, editor from npm; @blueprintsjs/particles from the monorepo
 npm run dev      # http://localhost:5180
 npm run build    # static build in dist/
 ```
 
 Needs a browser with WebGL2. Open a preset by link: `http://localhost:5180/#preset=sph-explosion`.
 
-> `blueprintsjs` is linked by a relative path (`file:../../../npm/blueprintsjs`). If you move the project or the
-> library, fix the path in `package.json` and run `npm install` again.
+> The particle blocks live in the blueprintsjs monorepo as the `@blueprintsjs/particles` package. Until it is published,
+> it is linked by a relative path (`file:../../../npm/blueprintsjs/packages/particles`), and `vite.config.ts` and
+> `tsconfig.json` use its TypeScript source from there, so it does not need to be built. If you move the project or the
+> monorepo, fix the paths in those three files. Once the package is on npm, change the dependency to `^1.0.0` and remove the
+> aliases.
 
 ## Documentation
 
@@ -70,7 +73,8 @@ Needs a browser with WebGL2. Open a preset by link: `http://localhost:5180/#pres
 
 ## Credits
 
-- **blueprintsjs** — the graph, the editor and the compiler.
+- **blueprintsjs** — the graph model (`@blueprintsjs/core`), the editor (`@blueprintsjs/editor`), the compiler
+  (`@blueprintsjs/dom`) and the particle blocks (`@blueprintsjs/particles`).
 - **particles-training** (the Unity course "Visual Effects with Particles") — modules and effect breakdowns; the
   textures in `public/textures` are converted from its Unity Particle Pack (RGB sheets got alpha from brightness).
 - **Galaxy Engine** — PCISPH, materials with temperature, the neighbour hash grid, boundary conditions, cohesion.
